@@ -128,13 +128,7 @@ def generate_launch_description():
         parameters=[{'use_sim_time': True}]
     )
     
-    controller_node = Node(
-    	package='drone',
-    	executable='controller_node',
-    	name='controller_node',
-    	output='screen',
-    	parameters=[{'use_sim_time':True}]
-    )
+
 
     # ---------------- Launch Description ----------------
     ld = LaunchDescription()
@@ -152,7 +146,7 @@ def generate_launch_description():
     ld.add_action(robot_state_publisher)
     ld.add_action(spawn_robot)
     ld.add_action(ros_gz_bridge)
-    ld.add_action(controller_node)
+
     
 
     return ld

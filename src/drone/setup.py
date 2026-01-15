@@ -34,6 +34,7 @@ setup(
     entry_points={
         'console_scripts': [
             'controller_node = drone.controller_node:main',
+            'teleop = drone.teleop:main',
         ],
     },
 
