@@ -1,0 +1,19 @@
+# Settings for drone/waypoint_controller.py
+# Keep the decimal points (write 1.0, not 1), or ROS rejects the value.
+waypoint_controller:
+  ros__parameters:
+    # Points to visit, in metres: x, y, z for each one, in order
+    waypoints: [0.0, 0.0, 1.0,
+                1.0, 2.0, 2.0,
+                3.0, 4.0, 3.0,
+                5.0, 4.0, 1.5,
+                0.0, 0.0, 1.0]
+
+    kp: 0.9              # pull towards the target (bigger = more eager)
+    kd: 0.3              # braking against current speed (less overshoot)
+    kp_yaw: 1.0          # turns the drone back to face yaw = 0
+    max_speed: 1.0       # fastest commanded speed, m/s
+    max_accel: 0.8       # fastest the command may change, m/s^2 (0.0 = no ramp)
+    radius: 0.10         # "close enough" distance to a waypoint, m
+    reached_speed: 0.10  # must also be slower than this, m/s
+    hold_time: 1.0       # and stay like that this long, s

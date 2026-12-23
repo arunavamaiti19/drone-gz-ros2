@@ -1,6 +1,7 @@
-from setuptools import find_packages, setup
-import os
 from glob import glob
+import os
+
+from setuptools import find_packages, setup
 
 package_name = 'drone'
 
@@ -30,10 +31,13 @@ setup(
         'console_scripts': [
             'controller_node = drone.controller_node:main',
             'teleop = drone.teleop:main',
+            'waypoint_controller = drone.waypoint_controller:main',
+            'plotter = drone.plotter:main',
         ],
     },
 
     install_requires=['setuptools', 'numpy'],
+    extras_require={'test': ['pytest']},  # lets 'colcon test' find the tests
     zip_safe=True,
     maintainer='arunava-maiti',
     maintainer_email='arunavamaiti19@email.com',

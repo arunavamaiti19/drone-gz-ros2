@@ -7,6 +7,7 @@ import termios
 import tty
 
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from std_msgs.msg import Float64
@@ -17,10 +18,14 @@ HELP = """
   Up arrow   : target height +0.25 m
   Down arrow : target height -0.25 m
   X          : exit (the drone keeps holding its height)
+
+  Only works with: ros2 launch drone model.launch.py mode:=altitude
 """
 
 
 class TeleopNode(Node):
+    """Sends height steps and prints the target height."""
+
     def __init__(self):
         super().__init__('teleop')
 
@@ -62,7 +67,7 @@ def main(args=None):
                 for _ in range(keys.count('\x1b[B')):
                     node.step(-STEP)
             rclpy.spin_once(node, timeout_sec=0.0)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)

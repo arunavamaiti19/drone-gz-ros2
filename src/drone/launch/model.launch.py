@@ -1,9 +1,14 @@
-from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription, AppendEnvironmentVariable
-from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch_ros.actions import Node
+"""Start Gazebo, the topic bridge and one of the two controllers."""
 import os
+
 from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument,
+                            IncludeLaunchDescription)
+from launch.conditions import IfCondition
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import EqualsSubstitution, LaunchConfiguration
+from launch_ros.actions import Node
 
 
 def generate_launch_description():
@@ -15,6 +20,19 @@ def generate_launch_description():
     # Files used from this package
     world_file = os.path.join(pkg_drone, 'worlds', 'bebop1.sdf')
     bridge_config = os.path.join(pkg_drone, 'parameters', 'bridge_params.yaml')
+    waypoints_file = os.path.join(pkg_drone, 'parameters', 'waypoints.yaml')
+
+    # mode:=waypoint (default) or mode:=altitude. Only one controller may run,
+    # because both send commands on /bebop1/cmd_vel.
+    mode_argument = DeclareLaunchArgument(
+        'mode',
+        default_value='waypoint',
+        choices=['waypoint', 'altitude'],
+        description='waypoint: fly the waypoints; altitude: hold a height'
+    )
+    mode = LaunchConfiguration('mode')
+    if_waypoint = IfCondition(EqualsSubstitution(mode, 'waypoint'))
+    if_altitude = IfCondition(EqualsSubstitution(mode, 'altitude'))
 
     # Tell Gazebo where to find model://parrot_bebop_2
     set_gz_resource_path = AppendEnvironmentVariable(
@@ -45,18 +63,42 @@ def generate_launch_description():
         parameters=[{'use_sim_time': True}]
     )
 
-    # Height controller (drone/controller_node.py)
+    # Altitude mode: height controller (drone/controller_node.py)
     controller_node = Node(
         package='drone',
         executable='controller_node',
         name='controller_node',
         output='screen',
-        parameters=[{'use_sim_time': True}]
+        parameters=[{'use_sim_time': True}],
+        condition=if_altitude
+    )
+
+    # Waypoint mode: flies the points in parameters/waypoints.yaml
+    waypoint_controller = Node(
+        package='drone',
+        executable='waypoint_controller',
+        name='waypoint_controller',
+        output='screen',
+        parameters=[waypoints_file, {'use_sim_time': True}],
+        condition=if_waypoint
+    )
+
+    # Waypoint mode: draws the graphs (drone/plotter.py)
+    plotter = Node(
+        package='drone',
+        executable='plotter',
+        name='plotter',
+        output='screen',
+        parameters=[{'use_sim_time': True}],
+        condition=if_waypoint
     )
 
     return LaunchDescription([
+        mode_argument,
         set_gz_resource_path,
         gz_sim,
         ros_gz_bridge,
         controller_node,
+        waypoint_controller,
+        plotter,
     ])

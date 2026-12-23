@@ -1,10 +1,14 @@
-import rclpy
-from rclpy.node import Node
+"""Height controller: holds the drone at a target height."""
+import signal
+
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
-from rclpy.qos import DurabilityPolicy, QoSProfile
-from std_msgs.msg import Float64
 import numpy as np
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile
+from rclpy.signals import SignalHandlerOptions
+from std_msgs.msg import Float64
 
 
 class PID:
@@ -24,7 +28,7 @@ class PID:
         self.dt = dt
 
         if self.dt <= 0.0:
-            raise ValueError("dt must be positive and non-zero")
+            raise ValueError('dt must be positive and non-zero')
 
     def reset(self):
         self.previous_error = 0.0
@@ -89,7 +93,7 @@ class ControllerNode(Node):
 
         self.timer = self.create_timer(self.dt, self.control_loop)
 
-        self.get_logger().info("Controller node started")
+        self.get_logger().info('Controller node started')
 
     def odom_callback(self, msg):
         self.current_z = msg.pose.pose.position.z
@@ -113,8 +117,20 @@ class ControllerNode(Node):
 
 
 def main():
-    rclpy.init()
+    # Only note Ctrl+C (a launch can send it twice), then leave the loop
+    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
+    stop = []
+    signal.signal(signal.SIGINT, lambda *_: stop.append(True))
+    signal.signal(signal.SIGTERM, lambda *_: stop.append(True))
+
     node = ControllerNode()
-    rclpy.spin(node)
-    node.destroy_node()
-    rclpy.shutdown()
+    try:
+        while rclpy.ok() and not stop:
+            rclpy.spin_once(node, timeout_sec=0.1)
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()
