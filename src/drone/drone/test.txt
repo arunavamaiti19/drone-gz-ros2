@@ -1,3 +1,12 @@
+while true; do
+  gz topic -t /model/drone/joint/rotor_0_joint/cmd_thrust -m gz.msgs.Double -p 'data: 20'
+  gz topic -t /model/drone/joint/rotor_1_joint/cmd_thrust -m gz.msgs.Double -p 'data: 20'
+  gz topic -t /model/drone/joint/rotor_2_joint/cmd_thrust -m gz.msgs.Double -p 'data: 20'
+  gz topic -t /model/drone/joint/rotor_3_joint/cmd_thrust -m gz.msgs.Double -p 'data: 20'
+  sleep 0.02
+done
+
+
 <?xml version="1.0"?>
 
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="x3">
@@ -186,79 +195,72 @@
   </joint>
 
    <gazebo>
+    <gazebo>
     <plugin
-      name="gz::sim::systems::Thruster"
-      filename="gz-sim-thruster-system">
-      
-      <namespace>drone</namespace>
-      <joint_name>rotor_0_joint</joint_name>
+      filename="gz-sim-multicopter-motor-model-system"
+      name="gz::sim::systems::MulticopterMotorModel">
 
-      <!-- Physics parameters -->
-      <thrust_coefficient>0.004422</thrust_coefficient>
-      <fluid_density>1.225</fluid_density>
-      
+      <jointName>rotor_0_joint</jointName>
+      <linkName>rotor_0</linkName>
 
+      <turningDirection>ccw</turningDirection>
+
+      <maxRotVelocity>900</maxRotVelocity>
+
+      <motorConstant>8.54858e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+
+      <commandSubTopic>cmd_vel</commandSubTopic>
     </plugin>
-  
 
-  
     <plugin
-      name="gz::sim::systems::Thruster"
-      filename="gz-sim-thruster-system">
-    
-      <namespace>drone</namespace>
-      <joint_name>rotor_1_joint</joint_name>
+      filename="gz-sim-multicopter-motor-model-system"
+      name="gz::sim::systems::MulticopterMotorModel">
 
-      <!-- Physics parameters -->
-      <thrust_coefficient>0.004422</thrust_coefficient>
-      <fluid_density>1.225</fluid_density>
-      
+      <jointName>rotor_1_joint</jointName>
+      <linkName>rotor_1</linkName>
 
-   </plugin> 
-  
+      <turningDirection>cw</turningDirection>
 
-  
-    <plugin
-      name="gz::sim::systems::Thruster"
-      filename="gz-sim-thruster-system">
-      
-      <namespace>drone</namespace>
-      <joint_name>rotor_2_joint</joint_name>
+      <maxRotVelocity>900</maxRotVelocity>
 
-      <!-- Physics parameters -->
-      <thrust_coefficient>0.004422</thrust_coefficient>
-      <fluid_density>1.225</fluid_density>
-    
+      <motorConstant>8.54858e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
 
+      <commandSubTopic>cmd_vel</commandSubTopic>
     </plugin>
-  
-
-  
     <plugin
-      name="gz::sim::systems::Thruster"
-      filename="gz-sim-thruster-system">
-      
-      <namespace>drone</namespace>
-      <joint_name>rotor_3_joint</joint_name>
+      filename="gz-sim-multicopter-motor-model-system"
+      name="gz::sim::systems::MulticopterMotorModel">
 
-      <!-- Physics parameters -->
-      <thrust_coefficient>0.004422</thrust_coefficient>
-      <fluid_density>1.225</fluid_density>
+      <jointName>rotor_2_joint</jointName>
+      <linkName>rotor_2</linkName>
+
+      <turningDirection>ccw</turningDirection>
+
+      <maxRotVelocity>900</maxRotVelocity>
+
+      <motorConstant>8.54858e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+
+      <commandSubTopic>cmd_vel</commandSubTopic>
     </plugin>
-  
-   
-  
-  
     <plugin
-      name="gz::sim::systems::JointStatePublisher"
-      filename="gz-sim-joint-state-publisher-system">
-      <topic>joint_states</topic>
-      <update_rate>30.0</update_rate>
-      <frame_name>base_link</frame_name>
-      <joint_name>rotor_0_joint</joint_name>
-      <joint_name>rotor_1_joint</joint_name>
-      <joint_name>rotor_2_joint</joint_name>
-      <joint_name>rotor_3_joint</joint_name>
+      filename="gz-sim-multicopter-motor-model-system"
+      name="gz::sim::systems::MulticopterMotorModel">
+
+      <jointName>rotor_3_joint</jointName>
+      <linkName>rotor_3</linkName>
+
+      <turningDirection>cw</turningDirection>
+
+      <maxRotVelocity>900</maxRotVelocity>
+
+      <motorConstant>8.54858e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+
+      <commandSubTopic>cmd_vel</commandSubTopic>
     </plugin>
+
    </gazebo>
 </robot>

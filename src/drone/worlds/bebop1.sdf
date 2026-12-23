@@ -1,0 +1,205 @@
+<?xml version="1.0" ?>
+
+<sdf version="1.9">
+  <world name="bebop">
+
+    <!-- Physics: 1 ms time step, run at real-time speed.
+         (type="ode" is required text; Gazebo Sim actually uses its DART engine.) -->
+    <physics name="1ms" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- World plugins: simulate motion, feed the GUI, allow GUI commands -->
+    <plugin
+      filename="gz-sim-physics-system"
+      name="gz::sim::systems::Physics"/>
+    <plugin
+      filename="gz-sim-scene-broadcaster-system"
+      name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin
+      filename="gz-sim-user-commands-system"
+      name="gz::sim::systems::UserCommands"/>
+
+    <!-- Sun -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 50 0.1 0.3 -0.9</pose>
+      <diffuse>0.95 0.95 0.95 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+      <attenuation>
+        <range>500</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+    </light>
+
+    <!-- Flat ground -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>200 200</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>100</mu>
+                <mu2>50</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>200 200</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+            <specular>0.8 0.8 0.8 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- The drone (models/parrot_bebop_2), starting at the origin -->
+    <include>
+      <uri>model://parrot_bebop_2</uri>
+      <name>bebop1</name>
+      <pose>0 0 0 0 0 0</pose>
+
+      <!-- One motor plugin per propeller: turns a rotor speed into thrust.
+           rr/rl = rear right/left, fr/fl = front right/left. -->
+      <plugin
+        filename="gz-sim-multicopter-motor-model-system"
+        name="gz::sim::systems::MulticopterMotorModel">
+        <robotNamespace>bebop1</robotNamespace>
+        <jointName>propeller_rr_joint</jointName>
+        <linkName>propeller_rr</linkName>
+        <turningDirection>ccw</turningDirection>
+
+        <maxRotVelocity>800.0</maxRotVelocity>
+        <motorConstant>8.54858e-06</motorConstant>
+        <momentConstant>0.005964552</momentConstant>
+        <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+        <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+        <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+
+        <actuator_number>0</actuator_number>
+        <motorType>velocity</motorType>
+      </plugin>
+      <plugin
+        filename="gz-sim-multicopter-motor-model-system"
+        name="gz::sim::systems::MulticopterMotorModel">
+        <robotNamespace>bebop1</robotNamespace>
+        <jointName>propeller_rl_joint</jointName>
+        <linkName>propeller_rl</linkName>
+        <turningDirection>cw</turningDirection>
+
+        <maxRotVelocity>800.0</maxRotVelocity>
+        <motorConstant>8.54858e-06</motorConstant>
+        <momentConstant>0.005964552</momentConstant>
+        <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+        <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+        <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+
+        <actuator_number>1</actuator_number>
+        <motorType>velocity</motorType>
+      </plugin>
+      <plugin
+        filename="gz-sim-multicopter-motor-model-system"
+        name="gz::sim::systems::MulticopterMotorModel">
+        <robotNamespace>bebop1</robotNamespace>
+        <jointName>propeller_fr_joint</jointName>
+        <linkName>propeller_fr</linkName>
+        <turningDirection>cw</turningDirection>
+
+        <maxRotVelocity>800.0</maxRotVelocity>
+        <motorConstant>8.54858e-06</motorConstant>
+        <momentConstant>0.005964552</momentConstant>
+        <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+        <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+        <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+
+        <actuator_number>2</actuator_number>
+        <motorType>velocity</motorType>
+      </plugin>
+      <plugin
+        filename="gz-sim-multicopter-motor-model-system"
+        name="gz::sim::systems::MulticopterMotorModel">
+        <robotNamespace>bebop1</robotNamespace>
+        <jointName>propeller_fl_joint</jointName>
+        <linkName>propeller_fl</linkName>
+        <turningDirection>ccw</turningDirection>
+
+        <maxRotVelocity>800.0</maxRotVelocity>
+        <motorConstant>8.54858e-06</motorConstant>
+        <momentConstant>0.005964552</momentConstant>
+        <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+        <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+        <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+
+        <actuator_number>3</actuator_number>
+        <motorType>velocity</motorType>
+      </plugin>
+
+      <!-- Flight controller: turns a velocity command (/bebop1/cmd_vel)
+           into the four rotor speeds -->
+      <plugin
+        filename="gz-sim-multicopter-control-system"
+        name="gz::sim::systems::MulticopterVelocityControl">
+        <robotNamespace>bebop1</robotNamespace>
+        <commandSubTopic>cmd_vel</commandSubTopic>
+        <comLinkName>body</comLinkName>
+        <velocityGain>2 2.2 2</velocityGain>
+        <attitudeGain>0.2 0.2 0.2</attitudeGain>
+        <angularRateGain>0.03 0.03 0.05</angularRateGain>
+        <rotorConfiguration>
+          <rotor>
+            <jointName>propeller_rr_joint</jointName>
+            <forceConstant>8.54858e-06</forceConstant>
+            <momentConstant>0.005964552</momentConstant>
+            <direction>1</direction>
+          </rotor>
+          <rotor>
+            <jointName>propeller_rl_joint</jointName>
+            <forceConstant>8.54858e-06</forceConstant>
+            <momentConstant>0.005964552</momentConstant>
+            <direction>-1</direction>
+          </rotor>
+          <rotor>
+            <jointName>propeller_fr_joint</jointName>
+            <forceConstant>8.54858e-06</forceConstant>
+            <momentConstant>0.005964552</momentConstant>
+            <direction>-1</direction>
+          </rotor>
+          <rotor>
+            <jointName>propeller_fl_joint</jointName>
+            <forceConstant>8.54858e-06</forceConstant>
+            <momentConstant>0.005964552</momentConstant>
+            <direction>1</direction>
+          </rotor>
+        </rotorConfiguration>
+      </plugin>
+
+      <!-- Odometry: reports the drone's position and velocity 50 times a second -->
+      <plugin
+        filename="gz-sim-odometry-publisher-system"
+        name="gz::sim::systems::OdometryPublisher">
+        <odom_topic>/model/bebop1/odometry</odom_topic>
+        <dimensions>3</dimensions>
+        <odom_publish_frequency>50</odom_publish_frequency>
+      </plugin>
+    </include>
+
+  </world>
+</sdf>

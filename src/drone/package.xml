@@ -3,11 +3,24 @@
 <package format="3">
   <name>drone</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="arunava-maiti@todo.todo">arunava-maiti</maintainer>
-  <license>TODO: License declaration</license>
+  <description>Drone simulation package</description>
+  <maintainer email="arunavamaiti19@email.com">arunava-maiti</maintainer>
+  <license>Apache-2.0</license>
 
+  <!-- Used by the Python nodes -->
   <depend>rclpy</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>std_msgs</depend>
+  <exec_depend>python3-numpy</exec_depend>
+
+  <!-- Used to launch the simulation and bridge its topics -->
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>
